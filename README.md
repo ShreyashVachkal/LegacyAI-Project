@@ -39,9 +39,6 @@ This project solves these challenges by:
 - 🌐 **Dependency Visualization** – Graph-based relationships  
 - 📄 **PDF Export** – Generate structured documentation  
 
---
-
-
 ---
 
 ## 🔄 RAG Pipeline Flow
@@ -79,9 +76,6 @@ This project solves these challenges by:
 
 ---
 
-
----
-
 ## 🚀 API Endpoints
 
 | Endpoint | Method | Description |
@@ -97,7 +91,7 @@ This project solves these challenges by:
 
 ### 🔹 Backend Setup
 
-```bash
+``bash
 cd backend
 python -m venv venv
 venv\Scripts\activate   # Windows
@@ -105,73 +99,7 @@ pip install -r requirements.txt
 
 uvicorn app.main:app --reload
 
-### 🔹 frontend Setup
+### 🎨 Frontend
 cd frontend
 npm install
 npm run dev
-
-
----
-
-## 📤 Output
-
-The system generates multiple types of outputs to help users understand legacy code effectively.
-
-### 📄 1. Documentation (PDF)
-
-- Structured report including:
-  - Code overview
-  - Division & section summaries
-  - Functional explanations
-  - Dependency insights
-
----
-
-### 💬 2. Chat-Based Responses
-
-- Interactive Q&A interface
-- Users can ask:
-  - "What does this module do?"
-  - "Explain this paragraph"
-  - "What are the dependencies?"
-
----
-
-### 🌐 3. Dependency Graph
-
-- Visual representation of:
-  - Module relationships
-  - Function calls
-  - Data flow
-
-- Built using:
-  - NetworkX (backend)
-  - ReactFlow (frontend)
-
----
-
-### 📊 4. Semantic Search Results
-
-- Retrieves relevant code sections based on:
-  - Meaning (not keyword matching)
-  - Contextual similarity
-
----
-
-## 🎯 Key Benefits of Output
-
-- Makes legacy code **easy to understand**
-- Reduces dependency on **COBOL experts**
-- Provides **AI-generated insights**
-- Enables **faster debugging and modernization**
-
----
-
-## ⚡ Summary
-
-This system transforms raw COBOL/JCL code into:
-- 📘 Human-readable documentation  
-- 💬 Interactive knowledge system  
-- 🌐 Visual dependency insights  
-
-👉 Bridging the gap between **legacy systems and modern AI capabilities**
