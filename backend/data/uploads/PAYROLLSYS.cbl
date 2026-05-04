@@ -1,0 +1,77 @@
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. PAYROLLSYS.
+
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT EMPLOYEE-FILE ASSIGN TO 'EMP.DAT'
+               ORGANIZATION IS LINE SEQUENTIAL.
+           SELECT REPORT-FILE ASSIGN TO 'REPORT.DAT'
+               ORGANIZATION IS LINE SEQUENTIAL.
+
+       DATA DIVISION.
+       FILE SECTION.
+       FD  EMPLOYEE-FILE.
+       01  EMPLOYEE-RECORD.
+           05 EMP-ID              PIC 9(5).
+           05 EMP-NAME            PIC A(20).
+           05 EMP-SALARY          PIC 9(7)V99.
+
+       FD  REPORT-FILE.
+       01  REPORT-RECORD          PIC X(80).
+
+       WORKING-STORAGE SECTION.
+       01  WS-EOF-FLAG            PIC X VALUE 'N'.
+       01  WS-TOTAL-SALARY        PIC 9(9)V99 VALUE 0.
+       01  WS-AVG-SALARY          PIC 9(9)V99 VALUE 0.
+       01  WS-EMP-COUNT           PIC 9(5) VALUE 0.
+
+       COPY TAXCALC.
+
+       PROCEDURE DIVISION.
+
+       MAIN-PARA.
+           PERFORM INIT-PARA.
+           PERFORM READ-EMPLOYEE UNTIL WS-EOF-FLAG = 'Y'.
+           PERFORM CALCULATE-AVERAGE.
+           PERFORM WRITE-REPORT.
+           PERFORM CLEANUP-PARA.
+           STOP RUN.
+
+       INIT-PARA.
+           OPEN INPUT EMPLOYEE-FILE.
+           OPEN OUTPUT REPORT-FILE.
+
+       READ-EMPLOYEE.
+           READ EMPLOYEE-FILE
+               AT END
+                   MOVE 'Y' TO WS-EOF-FLAG
+               NOT AT END
+                   ADD EMP-SALARY TO WS-TOTAL-SALARY
+                   ADD 1 TO WS-EMP-COUNT
+                   PERFORM CALL-TAX-MODULE
+           END-READ.
+
+       CALL-TAX-MODULE.
+           CALL 'TAXPROG'
+               USING EMP-SALARY.
+
+       CALCULATE-AVERAGE.
+           IF WS-EMP-COUNT > 0
+               COMPUTE WS-AVG-SALARY =
+                   WS-TOTAL-SALARY / WS-EMP-COUNT
+           END-IF.
+
+       WRITE-REPORT.
+           MOVE 'PAYROLL SUMMARY REPORT' TO REPORT-RECORD.
+           WRITE REPORT-RECORD.
+           MOVE WS-TOTAL-SALARY TO REPORT-RECORD.
+           WRITE REPORT-RECORD.
+           MOVE WS-AVG-SALARY TO REPORT-RECORD.
+           WRITE REPORT-RECORD.
+
+       CLEANUP-PARA.
+           CLOSE EMPLOYEE-FILE.
+           CLOSE REPORT-FILE.
+
+       END PROGRAM PAYROLLSYS.

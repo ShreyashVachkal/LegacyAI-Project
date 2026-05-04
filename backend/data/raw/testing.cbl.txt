@@ -1,0 +1,63 @@
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. PAYROLLSYS.
+
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT EMPLOYEE-FILE ASSIGN TO 'EMP.DAT'
+               ORGANIZATION IS LINE SEQUENTIAL.
+           SELECT REPORT-FILE ASSIGN TO 'REPORT.DAT'
+               ORGANIZATION IS LINE SEQUENTIAL.
+
+       DATA DIVISION.
+       FILE SECTION.
+       FD  EMPLOYEE-FILE.
+       01  EMP-RECORD.
+           05 EMP-ID          PIC 9(5).
+           05 EMP-NAME        PIC X(20).
+           05 BASIC-SALARY    PIC 9(6).
+
+       FD  REPORT-FILE.
+       01  REPORT-REC         PIC X(80).
+
+       WORKING-STORAGE SECTION.
+       01  WS-TOTAL-SALARY    PIC 9(7)V99.
+       01  WS-TAX             PIC 9(7)V99.
+       01  WS-BONUS           PIC 9(7)V99.
+       01  EOF-FLAG           PIC X VALUE 'N'.
+
+       COPY EMP-COMMON.
+
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           OPEN INPUT EMPLOYEE-FILE
+                OUTPUT REPORT-FILE.
+
+           PERFORM UNTIL EOF-FLAG = 'Y'
+               READ EMPLOYEE-FILE
+                   AT END
+                       MOVE 'Y' TO EOF-FLAG
+                   NOT AT END
+                       PERFORM PROCESS-EMPLOYEE
+               END-READ
+           END-PERFORM.
+
+           CLOSE EMPLOYEE-FILE REPORT-FILE.
+           STOP RUN.
+
+       PROCESS-EMPLOYEE.
+           CALL 'BONUSCALC' USING BASIC-SALARY WS-BONUS.
+           CALL 'TAXCALC' USING BASIC-SALARY WS-TAX.
+
+           COMPUTE WS-TOTAL-SALARY =
+               BASIC-SALARY + WS-BONUS - WS-TAX.
+
+           STRING
+               EMP-ID DELIMITED BY SIZE
+               SPACE
+               EMP-NAME DELIMITED BY SIZE
+               SPACE
+               WS-TOTAL-SALARY DELIMITED BY SIZE
+               INTO REPORT-REC.
+
+           WRITE REPORT-REC.

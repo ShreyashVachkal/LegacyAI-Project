@@ -1,0 +1,179 @@
+[
+    {
+        "chunk_id": 0,
+        "type": "paragraph",
+        "name": "MAIN-PARA",
+        "content": "MAIN-PARA.\n           PERFORM INIT-PARA.\n           PERFORM READ-EMPLOYEE UNTIL WS-EOF-FLAG = 'Y'.\n           PERFORM CALCULATE-AVERAGE.\n           PERFORM WRITE-REPORT.\n           PERFORM CLEANUP-PARA.\n           STOP RUN.",
+        "metadata": {
+            "program_id": "PAYROLLSYS",
+            "chunk_type": "paragraph",
+            "paragraph_name": "MAIN-PARA",
+            "calls": [],
+            "performs": [
+                "INIT-PARA",
+                "READ-EMPLOYEE",
+                "CALCULATE-AVERAGE",
+                "WRITE-REPORT",
+                "CLEANUP-PARA"
+            ]
+        }
+    },
+    {
+        "chunk_id": 1,
+        "type": "paragraph",
+        "name": "INIT-PARA",
+        "content": "INIT-PARA.\n           OPEN INPUT EMPLOYEE-FILE.\n           OPEN OUTPUT REPORT-FILE.",
+        "metadata": {
+            "program_id": "PAYROLLSYS",
+            "chunk_type": "paragraph",
+            "paragraph_name": "INIT-PARA",
+            "calls": [],
+            "performs": []
+        }
+    },
+    {
+        "chunk_id": 2,
+        "type": "paragraph",
+        "name": "READ-EMPLOYEE",
+        "content": "READ-EMPLOYEE.\n           READ EMPLOYEE-FILE\n               AT END\n                   MOVE 'Y' TO WS-EOF-FLAG\n               NOT AT END\n                   ADD EMP-SALARY TO WS-TOTAL-SALARY\n                   ADD 1 TO WS-EMP-COUNT\n                   PERFORM CALL-TAX-MODULE",
+        "metadata": {
+            "program_id": "PAYROLLSYS",
+            "chunk_type": "paragraph",
+            "paragraph_name": "READ-EMPLOYEE",
+            "calls": [],
+            "performs": [
+                "CALL-TAX-MODULE"
+            ]
+        }
+    },
+    {
+        "chunk_id": 3,
+        "type": "paragraph",
+        "name": "END-READ",
+        "content": "END-READ.",
+        "metadata": {
+            "program_id": "PAYROLLSYS",
+            "chunk_type": "paragraph",
+            "paragraph_name": "END-READ",
+            "calls": [],
+            "performs": []
+        }
+    },
+    {
+        "chunk_id": 4,
+        "type": "paragraph",
+        "name": "CALL-TAX-MODULE",
+        "content": "CALL-TAX-MODULE.\n           CALL 'TAXPROG'\n               USING EMP-SALARY.",
+        "metadata": {
+            "program_id": "PAYROLLSYS",
+            "chunk_type": "paragraph",
+            "paragraph_name": "CALL-TAX-MODULE",
+            "calls": [
+                "TAXPROG"
+            ],
+            "performs": []
+        }
+    },
+    {
+        "chunk_id": 5,
+        "type": "paragraph",
+        "name": "CALCULATE-AVERAGE",
+        "content": "CALCULATE-AVERAGE.\n           IF WS-EMP-COUNT > 0\n               COMPUTE WS-AVG-SALARY =\n                   WS-TOTAL-SALARY / WS-EMP-COUNT",
+        "metadata": {
+            "program_id": "PAYROLLSYS",
+            "chunk_type": "paragraph",
+            "paragraph_name": "CALCULATE-AVERAGE",
+            "calls": [],
+            "performs": []
+        }
+    },
+    {
+        "chunk_id": 6,
+        "type": "paragraph",
+        "name": "END-IF",
+        "content": "END-IF.",
+        "metadata": {
+            "program_id": "PAYROLLSYS",
+            "chunk_type": "paragraph",
+            "paragraph_name": "END-IF",
+            "calls": [],
+            "performs": []
+        }
+    },
+    {
+        "chunk_id": 7,
+        "type": "paragraph",
+        "name": "WRITE-REPORT",
+        "content": "WRITE-REPORT.\n           MOVE 'PAYROLL SUMMARY REPORT' TO REPORT-RECORD.\n           WRITE REPORT-RECORD.\n           MOVE WS-TOTAL-SALARY TO REPORT-RECORD.\n           WRITE REPORT-RECORD.\n           MOVE WS-AVG-SALARY TO REPORT-RECORD.\n           WRITE REPORT-RECORD.",
+        "metadata": {
+            "program_id": "PAYROLLSYS",
+            "chunk_type": "paragraph",
+            "paragraph_name": "WRITE-REPORT",
+            "calls": [],
+            "performs": []
+        }
+    },
+    {
+        "chunk_id": 8,
+        "type": "paragraph",
+        "name": "CLEANUP-PARA",
+        "content": "CLEANUP-PARA.\n           CLOSE EMPLOYEE-FILE.\n           CLOSE REPORT-FILE.\n       END PROGRAM PAYROLLSYS.",
+        "metadata": {
+            "program_id": "PAYROLLSYS",
+            "chunk_type": "paragraph",
+            "paragraph_name": "CLEANUP-PARA",
+            "calls": [],
+            "performs": []
+        }
+    },
+    {
+        "chunk_id": 0,
+        "type": "division",
+        "name": "IDENTIFICATION DIVISION.",
+        "content": "IDENTIFICATION DIVISION.\n       PROGRAM-ID. PAYROLLSYS.",
+        "metadata": {
+            "program_id": "PAYROLLSYS",
+            "chunk_type": "division"
+        }
+    },
+    {
+        "chunk_id": 1,
+        "type": "division",
+        "name": "ENVIRONMENT DIVISION.",
+        "content": "ENVIRONMENT DIVISION.\n       INPUT-OUTPUT SECTION.\n       FILE-CONTROL.\n           SELECT EMPLOYEE-FILE ASSIGN TO 'EMP.DAT'\n               ORGANIZATION IS LINE SEQUENTIAL.\n           SELECT REPORT-FILE ASSIGN TO 'REPORT.DAT'\n               ORGANIZATION IS LINE SEQUENTIAL.",
+        "metadata": {
+            "program_id": "PAYROLLSYS",
+            "chunk_type": "division"
+        }
+    },
+    {
+        "chunk_id": 2,
+        "type": "division",
+        "name": "DATA DIVISION.",
+        "content": "DATA DIVISION.\n       FILE SECTION.\n       FD  EMPLOYEE-FILE.\n       01  EMPLOYEE-RECORD.\n           05 EMP-ID              PIC 9(5).\n           05 EMP-NAME            PIC A(20).\n           05 EMP-SALARY          PIC 9(7)V99.\n       FD  REPORT-FILE.\n       01  REPORT-RECORD          PIC X(80).\n       WORKING-STORAGE SECTION.\n       01  WS-EOF-FLAG            PIC X VALUE 'N'.\n       01  WS-TOTAL-SALARY        PIC 9(9)V99 VALUE 0.\n       01  WS-AVG-SALARY          PIC 9(9)V99 VALUE 0.\n       01  WS-EMP-COUNT           PIC 9(5) VALUE 0.\n       COPY TAXCALC.",
+        "metadata": {
+            "program_id": "PAYROLLSYS",
+            "chunk_type": "division"
+        }
+    },
+    {
+        "chunk_id": 3,
+        "type": "division",
+        "name": "PROCEDURE DIVISION.",
+        "content": "PROCEDURE DIVISION.\n       MAIN-PARA.\n           PERFORM INIT-PARA.\n           PERFORM READ-EMPLOYEE UNTIL WS-EOF-FLAG = 'Y'.\n           PERFORM CALCULATE-AVERAGE.\n           PERFORM WRITE-REPORT.\n           PERFORM CLEANUP-PARA.\n           STOP RUN.\n       INIT-PARA.\n           OPEN INPUT EMPLOYEE-FILE.\n           OPEN OUTPUT REPORT-FILE.\n       READ-EMPLOYEE.\n           READ EMPLOYEE-FILE\n               AT END\n                   MOVE 'Y' TO WS-EOF-FLAG\n               NOT AT END\n                   ADD EMP-SALARY TO WS-TOTAL-SALARY\n                   ADD 1 TO WS-EMP-COUNT\n                   PERFORM CALL-TAX-MODULE\n           END-READ.\n       CALL-TAX-MODULE.\n           CALL 'TAXPROG'\n               USING EMP-SALARY.\n       CALCULATE-AVERAGE.\n           IF WS-EMP-COUNT > 0\n               COMPUTE WS-AVG-SALARY =\n                   WS-TOTAL-SALARY / WS-EMP-COUNT\n           END-IF.\n       WRITE-REPORT.\n           MOVE 'PAYROLL SUMMARY REPORT' TO REPORT-RECORD.\n           WRITE REPORT-RECORD.\n           MOVE WS-TOTAL-SALARY TO REPORT-RECORD.\n           WRITE REPORT-RECORD.\n           MOVE WS-AVG-SALARY TO REPORT-RECORD.\n           WRITE REPORT-RECORD.\n       CLEANUP-PARA.\n           CLOSE EMPLOYEE-FILE.\n           CLOSE REPORT-FILE.\n       END PROGRAM PAYROLLSYS.",
+        "metadata": {
+            "program_id": "PAYROLLSYS",
+            "chunk_type": "division"
+        }
+    },
+    {
+        "chunk_id": -1,
+        "type": "working_storage",
+        "name": "WORKING-STORAGE",
+        "content": "WS-EOF-FLAG\nWS-TOTAL-SALARY\nWS-AVG-SALARY\nWS-EMP-COUNT",
+        "metadata": {
+            "program_id": "PAYROLLSYS",
+            "chunk_type": "working_storage"
+        }
+    }
+]
